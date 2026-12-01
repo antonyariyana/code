@@ -12,9 +12,10 @@ body{margin:0;padding:24px;min-height:100vh;display:flex;flex-direction:column;b
 a{color:inherit;text-decoration:none}
 a:hover{color:var(--mute)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-main{flex:1 0 auto}
+main{flex:1 0 auto;display:flex;flex-direction:column}
 .quote{margin:0;max-width:60em}
-.photo{display:block;width:100%;max-width:520px;height:auto;margin:48px 0 0}
+.page-spacer{flex:1;min-height:48px}
+.photo{display:block;width:100%;max-width:520px;height:auto}
 footer{padding-top:48px;display:flex;flex-direction:column;align-items:center;gap:16px}
 .social{display:flex;gap:20px}
 footer .back{line-height:1.5}
@@ -25,6 +26,7 @@ footer svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6
 <body>
 <main>
   <p class="quote">now he writes it down, plays the right song, and cooks for whoever stays,<br>keeping the pictures as proof that the best of it was never posed</p>
+  <div class="page-spacer" aria-hidden="true"></div>
   <img class="photo" src="design-1-1.jpg" alt="a family seated together on stadium bleachers">
 </main>
 <footer>
