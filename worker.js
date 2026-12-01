@@ -8,36 +8,33 @@ const json = (status, body) => new Response(JSON.stringify(body), {
 
 async function handleContact(request, env) {
   if (!request.headers.get("Content-Type")?.includes("application/json")) {
-    return json(415, { error: "Send the form as JSON." });
+    return json(415, { error: "send the form as json." });
   }
 
   let input;
   try {
     input = await request.json();
   } catch {
-    return json(400, { error: "The submitted form data is invalid." });
+    return json(400, { error: "the submitted form data is invalid." });
   }
 
   if (!input || typeof input !== "object" || Array.isArray(input)) {
-    return json(400, { error: "The submitted form data is invalid." });
+    return json(400, { error: "the submitted form data is invalid." });
   }
 
-  const name = typeof input.name === "string"
-    ? input.name.trim().replace(/[\r\n\x00-\x1f\x7f]/g, " ").slice(0, 100)
-    : "";
   const email = typeof input.email === "string" ? input.email.trim() : "";
   const message = typeof input.message === "string" ? input.message.trim() : "";
 
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return json(400, { error: "Enter a valid email address so you can receive a reply." });
+    return json(400, { error: "enter a valid email address so you can receive a reply." });
   }
   if (message.length < 1 || message.length > 5000) {
-    return json(400, { error: "Your message must be between 1 and 5000 characters." });
+    return json(400, { error: "your message must be between 1 and 5000 characters." });
   }
 
   if (!env.RESEND_API_KEY || !env.CONTACT_TO || !env.CONTACT_FROM) {
     console.error("Contact form is missing required Resend configuration.");
-    return json(503, { error: "The message form is not configured yet." });
+    return json(503, { error: "the message form is not configured yet." });
   }
 
   let resendResponse;
@@ -52,21 +49,21 @@ async function handleContact(request, env) {
         from: env.CONTACT_FROM,
         to: [env.CONTACT_TO],
         reply_to: email,
-        subject: `Website message from ${name || email}`,
-        text: `Name: ${name || "Not provided"}\nEmail: ${email}\n\n${message}`
+        subject: `website message from ${email}`,
+        text: `email: ${email}\n\n${message}`
       })
     });
   } catch (error) {
     console.error("Resend request failed.", error);
-    return json(502, { error: "Message delivery failed. Please try again later." });
+    return json(502, { error: "message delivery failed. please try again later." });
   }
 
   if (!resendResponse.ok) {
     console.error(`Resend rejected the contact message with status ${resendResponse.status}.`);
-    return json(502, { error: "Message delivery failed. Please try again later." });
+    return json(502, { error: "message delivery failed. please try again later." });
   }
 
-  return json(200, { message: "Message sent." });
+  return json(200, { message: "message sent." });
 }
 
 export default {
@@ -75,7 +72,7 @@ export default {
 
     if (url.pathname === "/api/contact") {
       if (request.method !== "POST") {
-        return json(405, { error: "Method not allowed." });
+        return json(405, { error: "method not allowed." });
       }
       return handleContact(request, env);
     }
