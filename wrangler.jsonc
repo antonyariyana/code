@@ -3,6 +3,9 @@
   "name": "flat-lake-6cb5",
   "main": "worker.js",
   "compatibility_date": "2025-11-01",
+  "vars": {
+    "CONTACT_FROM": "contact@antonypraveen.com"
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
