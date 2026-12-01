@@ -8,130 +8,22 @@
 :root{--bg:#fff;--ink:#000;--mute:#767676;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root{--bg:#000;--ink:#fff;--mute:#8C8C8C;color-scheme:dark}}
 *,*:before,*:after{box-sizing:border-box}
-body{margin:0;padding:24px;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 14px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;padding:24px;min-height:100vh;background:var(--bg);color:var(--ink);font:400 14px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 a:hover{color:var(--mute)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-main{flex:1 0 auto}
-nav{display:flex;flex-direction:column}
-.content{padding-top:48px}
-.quote{margin:0;max-width:60em}
-.photo{display:block;width:100%;max-width:520px;height:auto}
-section{scroll-margin-top:24px}
-form{max-width:34em;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
-form label{display:block}
-form input,form textarea{display:block;width:100%;margin-top:4px;padding:8px;border:1px solid var(--mute);border-radius:0;background:var(--bg);color:var(--ink);font:inherit}
-form textarea{resize:vertical}
-form button{padding:8px 16px;border:0;background:var(--ink);color:var(--bg);font:inherit;cursor:pointer}
-form button:disabled{opacity:.6;cursor:wait}
-#form-status{min-height:1.5em;margin:0}
-.page-footer{padding-top:48px;display:flex;flex-direction:column;align-items:center;gap:16px}
-.page-footer .back{line-height:1.5}
-.social{display:flex;gap:20px}
-.social a{display:block;line-height:0}
-.social svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+nav{display:flex;flex-direction:column;align-items:flex-start}
 </style>
 </head>
 <body>
-<main>
-  <section id="home" aria-label="Home">
-    <nav aria-label="Main navigation">
-      <span>antonypraveen</span>
-      <a href="#about">about</a>
-      <a href="#design">design</a>
-      <span>mix</span>
-      <a href="#connect">connect</a>
-    </nav>
-    <footer class="page-footer">
-      <div class="social">
-        <a href="https://instagram.com/praveen.ari" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg></a>
-        <a href="https://tiktok.com/@norsidesonny" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.4 2.6 2 4.2 5 4.5"/></svg></a>
-        <a href="https://www.youtube.com/@sonnyariya" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg></a>
-      </div>
-    </footer>
-  </section>
-  <section class="content" id="about" aria-label="About">
-    <p class="quote">now he writes it down, plays the right song, and cooks for whoever stays,<br>keeping the pictures as proof that the best of it was never posed</p>
-    <footer class="page-footer">
-      <a class="back" href="#home">back</a>
-      <div class="social">
-        <a href="https://instagram.com/praveen.ari" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg></a>
-        <a href="https://tiktok.com/@norsidesonny" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.4 2.6 2 4.2 5 4.5"/></svg></a>
-        <a href="https://www.youtube.com/@sonnyariya" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg></a>
-      </div>
-    </footer>
-  </section>
-  <section class="content" id="design" aria-label="Design">
-    <img class="photo" src="design-1-1.jpg" alt="A family seated together on stadium bleachers">
-    <footer class="page-footer">
-      <a class="back" href="#home">back</a>
-      <div class="social">
-        <a href="https://instagram.com/praveen.ari" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg></a>
-        <a href="https://tiktok.com/@norsidesonny" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.4 2.6 2 4.2 5 4.5"/></svg></a>
-        <a href="https://www.youtube.com/@sonnyariya" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg></a>
-      </div>
-    </footer>
-  </section>
-  <section class="content" id="connect" aria-label="Connect">
-    <p>write</p>
-    <form id="write-form">
-      <label for="sender-name">Name (optional)
-        <input id="sender-name" name="name" autocomplete="name" maxlength="100">
-      </label>
-      <label for="sender-email">Your email
-        <input id="sender-email" name="email" type="email" autocomplete="email" maxlength="254" required>
-      </label>
-      <label for="message">Message
-        <textarea id="message" name="message" rows="6" maxlength="5000" required></textarea>
-      </label>
-      <button type="submit">send</button>
-      <p id="form-status" role="status" aria-live="polite"></p>
-    </form>
-    <footer class="page-footer">
-      <a class="back" href="#home">back</a>
-      <div class="social">
-        <a href="https://instagram.com/praveen.ari" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg></a>
-        <a href="https://tiktok.com/@norsidesonny" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.4 2.6 2 4.2 5 4.5"/></svg></a>
-        <a href="https://www.youtube.com/@sonnyariya" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg></a>
-      </div>
-    </footer>
-  </section>
-</main>
-<script>
-const form = document.getElementById("write-form");
-const formStatus = document.getElementById("form-status");
-
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const submitButton = form.querySelector('button[type="submit"]');
-  submitButton.disabled = true;
-  formStatus.textContent = "Sending…";
-
-  try {
-    const response = await fetch("/api/contact", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(Object.fromEntries(new FormData(form)))
-    });
-    const result = await response.json().catch(() => null);
-
-    if (!result || typeof result !== "object") {
-      throw new Error("The server returned an invalid response.");
-    }
-    if (!response.ok) {
-      throw new Error(result.error || "Unable to send your message.");
-    }
-
-    form.reset();
-    formStatus.textContent = "Message sent. Thanks for writing.";
-  } catch (error) {
-    formStatus.textContent = error instanceof Error
-      ? error.message
-      : "Unable to send your message. Please try again.";
-  } finally {
-    submitButton.disabled = false;
-  }
-});
-</script>
+<header>
+  <nav aria-label="Main navigation">
+    <span>antonypraveen</span>
+    <a href="about.html">about</a>
+    <a href="design.html">design</a>
+    <a href="#">mix</a>
+    <a href="connect.html">connect</a>
+  </nav>
+</header>
 </body>
 </html>
