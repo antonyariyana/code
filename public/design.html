@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>design | antonypraveen</title>
 <style>
-:root{--bg:#fff;--ink:#000;--mute:#767676;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--ink:#fff;--mute:#8C8C8C;color-scheme:dark}}
+:root{--bg:#fff;--ink:#000;--mute:#767676;--art-lightness:42%;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--ink:#fff;--mute:#8C8C8C;--art-lightness:65%;color-scheme:dark}}
 *,*:before,*:after{box-sizing:border-box}
 body{margin:0;padding:24px;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 14px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 a:hover{color:var(--mute)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-main{flex:1 0 auto}
-.rendering{width:100%;max-width:520px;aspect-ratio:1;display:block;margin-top:24px;touch-action:none;cursor:grab}
+main{flex:1 0 auto;display:flex;align-items:center;justify-content:center}
+.rendering{width:100%;max-width:520px;aspect-ratio:1;display:block;touch-action:none;cursor:grab}
 .rendering:active{cursor:grabbing}
 footer{padding-top:48px;display:flex;flex-direction:column;align-items:center;gap:16px}
 .social{display:flex;gap:20px}
@@ -24,7 +24,6 @@ footer svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6
 </head>
 <body>
 <main>
-  design
   <canvas class="rendering" id="rendering" aria-label="interactive 3d wireframe rendering"></canvas>
 </main>
 <footer>
@@ -51,6 +50,7 @@ const faces = [
 ];
 let angleX = -.42;
 let angleY = .72;
+let hue = 0;
 let dragging = false;
 let previousX = 0;
 let previousY = 0;
@@ -83,7 +83,8 @@ function draw() {
   const size = canvas.getBoundingClientRect().width;
   if (!size) return;
   context.clearRect(0, 0, size, size);
-  const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#000";
+  const styles = getComputedStyle(document.documentElement);
+  const color = `hsl(${hue}, 100%, ${styles.getPropertyValue("--art-lightness").trim()})`;
 
   const transformed = vertices.map(rotate);
   const projected = transformed.map(([x, y, z]) => {
@@ -97,7 +98,7 @@ function draw() {
     depth: face.reduce((sum, vertex) => sum + transformed[vertex][2], 0) / 3
   })).sort((a, b) => b.depth - a.depth);
 
-  context.fillStyle = ink;
+  context.fillStyle = color;
   visibleFaces.forEach(({ face, depth }) => {
     context.beginPath();
     face.forEach((vertex, index) => {
@@ -107,13 +108,12 @@ function draw() {
     });
     context.closePath();
     const alpha = Math.max(.025, Math.min(.13, (depth + 1.4) * .07));
-    context.fillStyle = ink;
     context.globalAlpha = alpha;
     context.fill();
   });
 
   context.globalAlpha = 1;
-  context.strokeStyle = ink;
+  context.strokeStyle = color;
   context.lineWidth = 1;
   visibleFaces.forEach(({ face }) => {
     context.beginPath();
@@ -146,11 +146,10 @@ canvas.addEventListener("pointermove", (event) => {
 canvas.addEventListener("pointerup", () => { dragging = false; });
 canvas.addEventListener("pointercancel", () => { dragging = false; });
 
-function animate() {
-  if (!dragging) {
-    angleY += .004;
-    draw();
-  }
+function animate(timestamp) {
+  if (!dragging) angleY += .004;
+  hue = (timestamp / 30) % 360;
+  draw();
   requestAnimationFrame(animate);
 }
 
