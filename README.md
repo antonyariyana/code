@@ -6,7 +6,7 @@ The site is served as Cloudflare Workers Static Assets. `wrangler.jsonc` configu
 
 In the Cloudflare Worker settings, add these production environment variables:
 
-- `RESEND_API_KEY` — store this as a secret.
+- `EMAIL_API_KEY` — store this as a secret.
 - `CONTACT_TO` — store this as a secret; it is the private address that should receive messages.
 - `CONTACT_FROM` — a sender address on a domain verified with Resend.
 

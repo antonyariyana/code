@@ -70,7 +70,11 @@ form.addEventListener("submit", async (event) => {
       throw new Error("the server returned an invalid response.");
     }
     if (!response.ok) {
-      throw new Error(result.error || "unable to send your message.");
+      const errorMessage = typeof result.error === "string"
+        ? result.error
+        : "unable to send your message.";
+      const details = typeof result.details === "string" ? result.details : "";
+      throw new Error([errorMessage, details].filter(Boolean).join(" "));
     }
 
     form.reset();
