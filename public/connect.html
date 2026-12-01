@@ -75,8 +75,11 @@ form.addEventListener("submit", async (event) => {
 
     form.reset();
     formStatus.textContent = "message sent. thanks for writing.";
-  } catch {
-    formStatus.textContent = "unable to send your message. please try again.";
+  } catch (error) {
+    const errorMessage = error && typeof error.message === "string"
+      ? error.message.toLowerCase()
+      : "unable to send your message. please try again.";
+    formStatus.textContent = errorMessage;
   } finally {
     submitButton.disabled = false;
   }
