@@ -13,7 +13,8 @@ a{color:inherit;text-decoration:none}
 a:hover{color:var(--mute)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 main{flex:1 0 auto}
-.photo{display:block;width:100%;max-width:520px;height:auto}
+.rendering{width:100%;max-width:520px;aspect-ratio:1;display:block;margin-top:24px;touch-action:none;cursor:grab}
+.rendering:active{cursor:grabbing}
 footer{padding-top:48px;display:flex;flex-direction:column;align-items:center;gap:16px}
 .social{display:flex;gap:20px}
 footer .back{line-height:1.5}
@@ -22,7 +23,10 @@ footer svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6
 </style>
 </head>
 <body>
-<main>design</main>
+<main>
+  design
+  <canvas class="rendering" id="rendering" aria-label="interactive 3d wireframe rendering"></canvas>
+</main>
 <footer>
   <a class="back" href="index.html">back</a>
   <div class="social">
@@ -31,5 +35,129 @@ footer svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6
     <a href="https://www.youtube.com/@sonnyariya" target="_blank" rel="noopener" aria-label="youtube"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg></a>
   </div>
 </footer>
+<script>
+const canvas = document.getElementById("rendering");
+const context = canvas.getContext("2d");
+const vertices = [
+  [-1, .447, .851], [1, .447, .851], [-1, .447, -.851], [1, .447, -.851],
+  [.851, -1, .447], [.851, 1, .447], [-.851, -1, .447], [-.851, 1, .447],
+  [.447, -.851, -1], [.447, .851, -1], [-.447, -.851, -1], [-.447, .851, -1]
+];
+const faces = [
+  [0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],
+  [1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],
+  [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],
+  [4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]
+];
+let angleX = -.42;
+let angleY = .72;
+let dragging = false;
+let previousX = 0;
+let previousY = 0;
+
+function resize() {
+  const size = canvas.getBoundingClientRect().width;
+  const scale = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(size * scale);
+  canvas.height = Math.round(size * scale);
+  context.setTransform(scale, 0, 0, scale, 0, 0);
+  draw();
+}
+
+function rotate(point) {
+  const cosX = Math.cos(angleX);
+  const sinX = Math.sin(angleX);
+  const cosY = Math.cos(angleY);
+  const sinY = Math.sin(angleY);
+  let [x, y, z] = point;
+  const y1 = y * cosX - z * sinX;
+  const z1 = y * sinX + z * cosX;
+  y = y1;
+  z = z1;
+  const x1 = x * cosY + z * sinY;
+  const z2 = -x * sinY + z * cosY;
+  return [x1, y, z2];
+}
+
+function draw() {
+  const size = canvas.getBoundingClientRect().width;
+  if (!size) return;
+  context.clearRect(0, 0, size, size);
+  const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#000";
+
+  const transformed = vertices.map(rotate);
+  const projected = transformed.map(([x, y, z]) => {
+    const perspective = 3.2 / (3.2 - z);
+    return [size / 2 + x * size * .24 * perspective, size / 2 + y * size * .24 * perspective, z];
+  });
+
+  const visibleFaces = faces.map((face, index) => ({
+    face,
+    index,
+    depth: face.reduce((sum, vertex) => sum + transformed[vertex][2], 0) / 3
+  })).sort((a, b) => b.depth - a.depth);
+
+  context.fillStyle = ink;
+  visibleFaces.forEach(({ face, depth }) => {
+    context.beginPath();
+    face.forEach((vertex, index) => {
+      const [x, y] = projected[vertex];
+      if (index === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    });
+    context.closePath();
+    const alpha = Math.max(.025, Math.min(.13, (depth + 1.4) * .07));
+    context.fillStyle = ink;
+    context.globalAlpha = alpha;
+    context.fill();
+  });
+
+  context.globalAlpha = 1;
+  context.strokeStyle = ink;
+  context.lineWidth = 1;
+  visibleFaces.forEach(({ face }) => {
+    context.beginPath();
+    face.forEach((vertex, index) => {
+      const [x, y] = projected[vertex];
+      if (index === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    });
+    context.closePath();
+    context.stroke();
+  });
+}
+
+canvas.addEventListener("pointerdown", (event) => {
+  dragging = true;
+  previousX = event.clientX;
+  previousY = event.clientY;
+  canvas.setPointerCapture(event.pointerId);
+});
+
+canvas.addEventListener("pointermove", (event) => {
+  if (!dragging) return;
+  angleY += (event.clientX - previousX) * .008;
+  angleX += (event.clientY - previousY) * .008;
+  previousX = event.clientX;
+  previousY = event.clientY;
+  draw();
+});
+
+canvas.addEventListener("pointerup", () => { dragging = false; });
+canvas.addEventListener("pointercancel", () => { dragging = false; });
+
+function animate() {
+  if (!dragging) {
+    angleY += .004;
+    draw();
+  }
+  requestAnimationFrame(animate);
+}
+
+new ResizeObserver(resize).observe(canvas);
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+resize();
+animate();
+</script>
 </body>
 </html>
