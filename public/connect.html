@@ -51,6 +51,10 @@ footer svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6
 <script>
 const form = document.getElementById("write-form");
 const formStatus = document.getElementById("form-status");
+const order = new URLSearchParams(window.location.search).get("order");
+if (order) {
+  document.getElementById("message").value = `order request: ${order}`;
+}
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
