@@ -6,7 +6,7 @@ const json = (status, body) => new Response(JSON.stringify(body), {
   }
 });
 
-export async function onRequestPost({ request, env }) {
+async function handleContact(request, env) {
   if (!request.headers.get("Content-Type")?.includes("application/json")) {
     return json(415, { error: "Send the form as JSON." });
   }
@@ -68,3 +68,18 @@ export async function onRequestPost({ request, env }) {
 
   return json(200, { message: "Message sent." });
 }
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (url.pathname === "/api/contact") {
+      if (request.method !== "POST") {
+        return json(405, { error: "Method not allowed." });
+      }
+      return handleContact(request, env);
+    }
+
+    return env.ASSETS.fetch(request);
+  }
+};
