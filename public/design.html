@@ -46,10 +46,11 @@ const threeUrl = "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.
 const addonsUrl = "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm";
 
 try {
-  const [THREE, { OrbitControls }, { GLTFLoader }] = await Promise.all([
+  const [THREE, { OrbitControls }, { GLTFLoader }, { DRACOLoader }] = await Promise.all([
     import(threeUrl),
     import(`${addonsUrl}/controls/OrbitControls.js`),
-    import(`${addonsUrl}/loaders/GLTFLoader.js`)
+    import(`${addonsUrl}/loaders/GLTFLoader.js`),
+    import(`${addonsUrl}/loaders/DRACOLoader.js`)
   ]);
 
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -87,7 +88,13 @@ try {
   new ResizeObserver(resize).observe(canvas);
   resize();
 
-  new GLTFLoader().load(
+  const dracoLoader = new DRACOLoader();
+  dracoLoader.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.7/");
+  dracoLoader.preload();
+
+  const gltfLoader = new GLTFLoader();
+  gltfLoader.setDRACOLoader(dracoLoader);
+  gltfLoader.load(
     "/models/the_world_is_yours_statue%20%281%29-optimized%20%281%29.glb",
     (gltf) => {
       const model = new THREE.Group();
