@@ -67,12 +67,10 @@ if (products.length) {
     const item = document.createElement("li");
     const link = document.createElement("a");
     link.className = "product-link";
-    link.href = product.url || "#";
+    link.href = product.url;
+    link.target = "_blank";
+    link.rel = "noopener";
     link.setAttribute("aria-label", product.name);
-    if (product.url) {
-      link.target = "_blank";
-      link.rel = "noopener";
-    }
 
     const img = document.createElement("img");
     img.className = "store-item";
