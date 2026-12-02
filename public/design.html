@@ -12,9 +12,10 @@ body{margin:0;padding:24px;min-height:100vh;display:flex;flex-direction:column;b
 a{color:inherit;text-decoration:none}
 a:hover{color:var(--mute)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-main{flex:1 0 auto;display:flex;align-items:center;justify-content:center}
+main{position:relative;flex:1 0 auto;display:flex;align-items:center;justify-content:center}
 .rendering{width:100%;max-width:520px;aspect-ratio:1;display:block;touch-action:none;cursor:grab}
 .rendering:active{cursor:grabbing}
+.viewer-status{position:absolute;left:24px;right:24px;bottom:12%;margin:0;text-align:center;color:var(--mute);pointer-events:none}
 footer{padding-top:48px;display:flex;flex-direction:column;align-items:center;gap:16px}
 .social{display:flex;gap:20px}
 footer .back{line-height:1.5}
@@ -24,7 +25,8 @@ footer svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6
 </head>
 <body>
 <main>
-  <canvas class="rendering" id="rendering" aria-label="rotatable gold statue of a winged globe"></canvas>
+  <canvas class="rendering" id="rendering" aria-label="interactive 3d model of the World Is Yours statue"></canvas>
+  <p class="viewer-status" id="viewer-status" role="status" aria-live="polite">Loading 3D model...</p>
 </main>
 <footer>
   <a class="back" href="index.html">back</a>
@@ -34,227 +36,108 @@ footer svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6
     <a href="https://www.youtube.com/@sonnyariya" target="_blank" rel="noopener" aria-label="youtube"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg></a>
   </div>
 </footer>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}
+</script>
 <script type="module">
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
-
 const canvas = document.getElementById("rendering");
-const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+const status = document.getElementById("viewer-status");
+const threeUrl = "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
+const addonsUrl = "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm";
 
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(32, 1, .1, 100);
-camera.position.set(0, 2.15, 9.5);
-camera.lookAt(0, 2.05, 0);
+try {
+  const [THREE, { OrbitControls }, { GLTFLoader }] = await Promise.all([
+    import(threeUrl),
+    import(`${addonsUrl}/controls/OrbitControls.js`),
+    import(`${addonsUrl}/loaders/GLTFLoader.js`)
+  ]);
 
-scene.add(new THREE.HemisphereLight(0xfff2d2, 0x33200b, 2.2));
-const keyLight = new THREE.DirectionalLight(0xffe6a8, 4.2);
-keyLight.position.set(-4, 7, 6);
-scene.add(keyLight);
-const fillLight = new THREE.DirectionalLight(0xfff8e9, 2.4);
-fillLight.position.set(4, 3, 5);
-scene.add(fillLight);
-const rimLight = new THREE.PointLight(0xffb52e, 22, 12);
-rimLight.position.set(1, 4, -3);
-scene.add(rimLight);
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
 
-const statue = new THREE.Group();
-scene.add(statue);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, .01, 1000);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = .06;
+  controls.autoRotate = true;
+  controls.autoRotateSpeed = .8;
+  controls.minDistance = .5;
+  controls.maxDistance = 100;
 
-const gold = new THREE.MeshStandardMaterial({ color: 0xc8922e, metalness: .72, roughness: .27 });
-const brightGold = new THREE.MeshStandardMaterial({ color: 0xf0c66c, metalness: .62, roughness: .24 });
-const darkGold = new THREE.MeshStandardMaterial({ color: 0x70501c, metalness: .6, roughness: .34 });
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x403020, 2));
+  const keyLight = new THREE.DirectionalLight(0xffffff, 3.5);
+  keyLight.position.set(-4, 7, 6);
+  scene.add(keyLight);
+  const fillLight = new THREE.DirectionalLight(0xffd98a, 2);
+  fillLight.position.set(4, 3, 4);
+  scene.add(fillLight);
 
-function addBox(width, height, depth, y, material) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
-  mesh.position.y = y;
-  statue.add(mesh);
-  return mesh;
+  function resize() {
+    const { width, height } = canvas.getBoundingClientRect();
+    if (!width || !height) return;
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+  }
+
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+
+  new GLTFLoader().load(
+    "/models/scarface.glb",
+    (gltf) => {
+      const model = new THREE.Group();
+      model.add(gltf.scene);
+      scene.add(model);
+      const bounds = new THREE.Box3().setFromObject(model);
+      const center = bounds.getCenter(new THREE.Vector3());
+      const size = bounds.getSize(new THREE.Vector3());
+      const largestDimension = Math.max(size.x, size.y, size.z);
+      if (!Number.isFinite(largestDimension) || largestDimension === 0) {
+        console.error("The model has no measurable geometry.");
+        status.textContent = "The 3D model contains no visible geometry.";
+        model.removeFromParent();
+        return;
+      }
+
+      const normalizationScale = 3 / largestDimension;
+      model.scale.setScalar(normalizationScale);
+      model.position.copy(center).multiplyScalar(-normalizationScale);
+      const normalizedBounds = new THREE.Box3().setFromObject(model);
+      const normalizedCenter = normalizedBounds.getCenter(new THREE.Vector3());
+      const normalizedSize = normalizedBounds.getSize(new THREE.Vector3());
+      const radius = normalizedSize.length() * .5;
+      controls.target.copy(normalizedCenter);
+      camera.position.set(0, normalizedCenter.y + radius * .15, radius * 2.8);
+      camera.near = Math.max(.01, radius / 100);
+      camera.far = Math.max(100, radius * 20);
+      camera.updateProjectionMatrix();
+      controls.minDistance = radius * .7;
+      controls.maxDistance = radius * 8;
+      controls.update();
+      status.textContent = "";
+    },
+    undefined,
+    (error) => {
+      console.error("Could not load /models/scarface.glb", error);
+      status.textContent = "The 3D statue could not be loaded.";
+    }
+  );
+
+  function animate() {
+    controls.update();
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  }
+  animate();
+} catch (error) {
+  console.error("Could not start the 3D viewer", error);
+  status.textContent = "3D viewing is unavailable in this browser.";
 }
-
-function addCylinder(topRadius, bottomRadius, height, y, material, segments = 48) {
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(topRadius, bottomRadius, height, segments), material);
-  mesh.position.y = y;
-  statue.add(mesh);
-  return mesh;
-}
-
-addBox(2.15, .22, 1.22, .13, darkGold);
-addBox(1.92, .13, 1.08, .3, brightGold);
-addBox(1.62, .28, .94, .5, gold);
-addBox(1.32, 1.24, .76, 1.25, gold);
-addBox(1.56, .16, .91, 1.95, brightGold);
-addBox(1.38, .13, .82, 2.1, darkGold);
-addCylinder(.23, .3, .46, 2.38, brightGold);
-addCylinder(.34, .27, .12, 2.65, darkGold);
-
-const plaqueCanvas = document.createElement("canvas");
-plaqueCanvas.width = 1024;
-plaqueCanvas.height = 256;
-const plaqueContext = plaqueCanvas.getContext("2d");
-plaqueContext.fillStyle = "#402b12";
-plaqueContext.fillRect(0, 0, plaqueCanvas.width, plaqueCanvas.height);
-plaqueContext.strokeStyle = "#d8ad58";
-plaqueContext.lineWidth = 9;
-plaqueContext.strokeRect(14, 14, plaqueCanvas.width - 28, plaqueCanvas.height - 28);
-plaqueContext.fillStyle = "#f2d58d";
-plaqueContext.textAlign = "center";
-plaqueContext.textBaseline = "middle";
-plaqueContext.font = "bold 62px Georgia, serif";
-plaqueContext.fillText("THE WORLD IS YOURS", 512, 132, 930);
-const plaqueTexture = new THREE.CanvasTexture(plaqueCanvas);
-plaqueTexture.colorSpace = THREE.SRGBColorSpace;
-const plaque = new THREE.Mesh(
-  new THREE.PlaneGeometry(1.12, .28),
-  new THREE.MeshStandardMaterial({ map: plaqueTexture, metalness: .3, roughness: .45 })
-);
-plaque.position.set(0, 1.28, .386);
-statue.add(plaque);
-
-const globeCenter = new THREE.Vector3(0, 3.38, 0);
-const mapCanvas = document.createElement("canvas");
-mapCanvas.width = 2048;
-mapCanvas.height = 1024;
-const mapContext = mapCanvas.getContext("2d");
-mapContext.fillStyle = "#c8922e";
-mapContext.fillRect(0, 0, mapCanvas.width, mapCanvas.height);
-mapContext.strokeStyle = "rgba(83, 54, 15, .3)";
-mapContext.lineWidth = 3;
-for (let index = 1; index < 8; index++) {
-  const longitude = mapCanvas.width * index / 8;
-  mapContext.beginPath();
-  mapContext.moveTo(longitude, 0);
-  mapContext.lineTo(longitude, mapCanvas.height);
-  mapContext.stroke();
-}
-for (let index = 1; index < 6; index++) {
-  const latitude = mapCanvas.height * index / 6;
-  mapContext.beginPath();
-  mapContext.moveTo(0, latitude);
-  mapContext.lineTo(mapCanvas.width, latitude);
-  mapContext.stroke();
-}
-
-const continents = [
-  [[.055,.25],[.075,.18],[.13,.14],[.17,.17],[.20,.21],[.25,.23],[.27,.28],[.24,.32],[.22,.38],[.19,.40],[.18,.48],[.14,.47],[.13,.40],[.10,.36],[.08,.31]],
-  [[.205,.43],[.24,.46],[.27,.51],[.26,.59],[.245,.66],[.23,.74],[.21,.81],[.195,.74],[.18,.67],[.175,.59],[.185,.52]],
-  [[.405,.22],[.43,.17],[.47,.18],[.49,.22],[.47,.27],[.44,.28]],
-  [[.42,.30],[.46,.29],[.49,.33],[.48,.39],[.46,.44],[.45,.51],[.43,.57],[.405,.54],[.39,.47],[.395,.40],[.38,.35]],
-  [[.49,.22],[.54,.18],[.60,.19],[.65,.17],[.70,.20],[.75,.22],[.81,.24],[.87,.28],[.90,.32],[.87,.36],[.82,.35],[.78,.40],[.73,.39],[.69,.43],[.63,.40],[.59,.37],[.54,.38],[.50,.34],[.48,.29]],
-  [[.73,.49],[.77,.48],[.81,.52],[.82,.57],[.79,.61],[.75,.59],[.72,.54]],
-  [[.82,.68],[.87,.67],[.90,.70],[.89,.74],[.85,.75],[.82,.72]],
-  [[.02,.08],[.06,.04],[.10,.05],[.12,.09],[.09,.12],[.04,.12]]
-];
-mapContext.fillStyle = "#edc56d";
-mapContext.strokeStyle = "#80591b";
-mapContext.lineWidth = 5;
-mapContext.lineJoin = "round";
-continents.forEach((points) => {
-  mapContext.beginPath();
-  points.forEach(([x, y], index) => {
-    const px = x * mapCanvas.width;
-    const py = y * mapCanvas.height;
-    if (index === 0) mapContext.moveTo(px, py);
-    else mapContext.lineTo(px, py);
-  });
-  mapContext.closePath();
-  mapContext.fill();
-  mapContext.stroke();
-});
-
-const globeTexture = new THREE.CanvasTexture(mapCanvas);
-globeTexture.colorSpace = THREE.SRGBColorSpace;
-const globeMaterial = new THREE.MeshStandardMaterial({ map: globeTexture, metalness: .7, roughness: .3 });
-const globe = new THREE.Mesh(new THREE.SphereGeometry(.78, 96, 64), globeMaterial);
-globe.position.copy(globeCenter);
-statue.add(globe);
-
-const wingMaterial = new THREE.MeshStandardMaterial({ color: 0xc8922e, metalness: .72, roughness: .28, side: THREE.DoubleSide });
-const featherMaterials = [brightGold, gold, brightGold, darkGold, brightGold, gold];
-const featherPaths = [
-  [[.68,3.27],[.73,3.62],[.77,3.94]],
-  [[.70,3.25],[.93,3.54],[1.02,3.98]],
-  [[.72,3.22],[1.16,3.48],[1.35,4.02]],
-  [[.73,3.19],[1.38,3.39],[1.66,3.98]],
-  [[.73,3.16],[1.54,3.31],[1.91,3.82]],
-  [[.72,3.12],[1.48,3.19],[1.96,3.58]],
-  [[.70,3.09],[1.30,3.08],[1.84,3.40]]
-];
-
-for (const side of [-1, 1]) {
-  const wingShape = new THREE.Shape();
-  wingShape.moveTo(.58, 3.15);
-  wingShape.bezierCurveTo(.78, 3.3, .81, 3.72, .76, 3.98);
-  wingShape.bezierCurveTo(1.18, 3.81, 1.61, 4.12, 2.02, 4.17);
-  wingShape.bezierCurveTo(1.85, 3.91, 1.82, 3.67, 2.02, 3.52);
-  wingShape.bezierCurveTo(1.51, 3.52, 1.1, 3.2, .69, 2.98);
-  wingShape.bezierCurveTo(.75, 3.08, .68, 3.14, .58, 3.15);
-
-  const wingGeometry = new THREE.ExtrudeGeometry(wingShape, {
-    depth: .1,
-    bevelEnabled: true,
-    bevelSegments: 3,
-    bevelSize: .035,
-    bevelThickness: .035,
-    curveSegments: 12
-  });
-  wingGeometry.translate(0, 0, -.08);
-  const wing = new THREE.Mesh(wingGeometry, wingMaterial);
-  wing.scale.x = side;
-  statue.add(wing);
-
-  featherPaths.forEach(([[rootX, rootY], [controlX, controlY], [tipX, tipY]], index) => {
-    const shape = new THREE.Shape();
-    const dx = tipX - rootX;
-    const dy = tipY - rootY;
-    const length = Math.hypot(dx, dy);
-    const width = .075 + index * .005;
-    const normalX = -dy / length * width;
-    const normalY = dx / length * width;
-    shape.moveTo(rootX + normalX * .45, rootY + normalY * .45);
-    shape.quadraticCurveTo(controlX + normalX, controlY + normalY, tipX, tipY);
-    shape.quadraticCurveTo(controlX - normalX, controlY - normalY, rootX - normalX * .45, rootY - normalY * .45);
-    shape.closePath();
-    const feather = new THREE.Mesh(new THREE.ShapeGeometry(shape, 12), featherMaterials[index % featherMaterials.length]);
-    feather.position.z = .045;
-    feather.scale.x = side;
-    statue.add(feather);
-  });
-}
-
-let dragging = false;
-let previousX = 0;
-canvas.addEventListener("pointerdown", (event) => {
-  dragging = true;
-  previousX = event.clientX;
-  canvas.setPointerCapture(event.pointerId);
-});
-canvas.addEventListener("pointermove", (event) => {
-  if (!dragging) return;
-  statue.rotation.y += (event.clientX - previousX) * .009;
-  previousX = event.clientX;
-});
-canvas.addEventListener("pointerup", () => { dragging = false; });
-canvas.addEventListener("pointercancel", () => { dragging = false; });
-
-function resize() {
-  const { width, height } = canvas.getBoundingClientRect();
-  if (!width || !height) return;
-  renderer.setSize(width, height, false);
-  camera.aspect = width / height;
-  camera.updateProjectionMatrix();
-}
-
-new ResizeObserver(resize).observe(canvas);
-function animate() {
-  if (!dragging) statue.rotation.y += .0025;
-  renderer.render(scene, camera);
-  requestAnimationFrame(animate);
-}
-resize();
-animate();
 </script>
 </body>
 </html>
