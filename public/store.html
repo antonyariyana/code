@@ -14,10 +14,10 @@ a:hover{color:var(--mute)}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 main{flex:1 0 auto}
-main,footer{margin-left:120px}
-.product-gallery{position:fixed;left:0;top:0;z-index:10;display:flex;flex-direction:column;width:120px;height:100vh;overflow-y:auto;background:var(--bg)}
-.product-gallery a,.product-gallery img{display:block;width:120px;height:120px;flex:0 0 120px}
-.product-gallery img{object-fit:cover}
+main,footer{margin-left:110px}
+.product-gallery{position:fixed;left:0;top:0;z-index:1000;display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:110px;height:100vh;overflow-y:auto}
+.product-gallery a{display:block;box-sizing:border-box;flex:0 0 110px;width:110px;height:110px;overflow:hidden;border:4px solid #F5F0E6;background-color:#000000}
+.product-gallery img{display:block;width:100%;height:100%;object-fit:contain;background-color:#000000}
 .topline{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:24px}
 .bag-button{border:0;padding:0;background:none;cursor:pointer}
 .bag-button:hover{color:var(--mute)}
