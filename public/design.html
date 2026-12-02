@@ -24,7 +24,7 @@ footer svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6
 </head>
 <body>
 <main>
-  <canvas class="rendering" id="rendering" aria-label="interactive 3d wireframe rendering"></canvas>
+  <canvas class="rendering" id="rendering" aria-label="rotatable gold statue of a winged globe"></canvas>
 </main>
 <footer>
   <a class="back" href="index.html">back</a>
@@ -34,127 +34,225 @@ footer svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6
     <a href="https://www.youtube.com/@sonnyariya" target="_blank" rel="noopener" aria-label="youtube"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg></a>
   </div>
 </footer>
-<script>
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
+
 const canvas = document.getElementById("rendering");
-const context = canvas.getContext("2d");
-const vertices = [
-  [-1, .447, .851], [1, .447, .851], [-1, .447, -.851], [1, .447, -.851],
-  [.851, -1, .447], [.851, 1, .447], [-.851, -1, .447], [-.851, 1, .447],
-  [.447, -.851, -1], [.447, .851, -1], [-.447, -.851, -1], [-.447, .851, -1]
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, .1, 100);
+camera.position.set(0, 2.15, 9.5);
+camera.lookAt(0, 2.05, 0);
+
+scene.add(new THREE.HemisphereLight(0xfff2d2, 0x33200b, 2.2));
+const keyLight = new THREE.DirectionalLight(0xffe6a8, 4.2);
+keyLight.position.set(-4, 7, 6);
+scene.add(keyLight);
+const fillLight = new THREE.DirectionalLight(0xfff8e9, 2.4);
+fillLight.position.set(4, 3, 5);
+scene.add(fillLight);
+const rimLight = new THREE.PointLight(0xffb52e, 22, 12);
+rimLight.position.set(1, 4, -3);
+scene.add(rimLight);
+
+const statue = new THREE.Group();
+scene.add(statue);
+
+const gold = new THREE.MeshStandardMaterial({ color: 0xc8922e, metalness: .72, roughness: .27 });
+const brightGold = new THREE.MeshStandardMaterial({ color: 0xf0c66c, metalness: .62, roughness: .24 });
+const darkGold = new THREE.MeshStandardMaterial({ color: 0x70501c, metalness: .6, roughness: .34 });
+
+function addBox(width, height, depth, y, material) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
+  mesh.position.y = y;
+  statue.add(mesh);
+  return mesh;
+}
+
+function addCylinder(topRadius, bottomRadius, height, y, material, segments = 48) {
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(topRadius, bottomRadius, height, segments), material);
+  mesh.position.y = y;
+  statue.add(mesh);
+  return mesh;
+}
+
+addBox(2.15, .22, 1.22, .13, darkGold);
+addBox(1.92, .13, 1.08, .3, brightGold);
+addBox(1.62, .28, .94, .5, gold);
+addBox(1.32, 1.24, .76, 1.25, gold);
+addBox(1.56, .16, .91, 1.95, brightGold);
+addBox(1.38, .13, .82, 2.1, darkGold);
+addCylinder(.23, .3, .46, 2.38, brightGold);
+addCylinder(.34, .27, .12, 2.65, darkGold);
+
+const plaqueCanvas = document.createElement("canvas");
+plaqueCanvas.width = 1024;
+plaqueCanvas.height = 256;
+const plaqueContext = plaqueCanvas.getContext("2d");
+plaqueContext.fillStyle = "#402b12";
+plaqueContext.fillRect(0, 0, plaqueCanvas.width, plaqueCanvas.height);
+plaqueContext.strokeStyle = "#d8ad58";
+plaqueContext.lineWidth = 9;
+plaqueContext.strokeRect(14, 14, plaqueCanvas.width - 28, plaqueCanvas.height - 28);
+plaqueContext.fillStyle = "#f2d58d";
+plaqueContext.textAlign = "center";
+plaqueContext.textBaseline = "middle";
+plaqueContext.font = "bold 62px Georgia, serif";
+plaqueContext.fillText("THE WORLD IS YOURS", 512, 132, 930);
+const plaqueTexture = new THREE.CanvasTexture(plaqueCanvas);
+plaqueTexture.colorSpace = THREE.SRGBColorSpace;
+const plaque = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.12, .28),
+  new THREE.MeshStandardMaterial({ map: plaqueTexture, metalness: .3, roughness: .45 })
+);
+plaque.position.set(0, 1.28, .386);
+statue.add(plaque);
+
+const globeCenter = new THREE.Vector3(0, 3.38, 0);
+const mapCanvas = document.createElement("canvas");
+mapCanvas.width = 2048;
+mapCanvas.height = 1024;
+const mapContext = mapCanvas.getContext("2d");
+mapContext.fillStyle = "#c8922e";
+mapContext.fillRect(0, 0, mapCanvas.width, mapCanvas.height);
+mapContext.strokeStyle = "rgba(83, 54, 15, .3)";
+mapContext.lineWidth = 3;
+for (let index = 1; index < 8; index++) {
+  const longitude = mapCanvas.width * index / 8;
+  mapContext.beginPath();
+  mapContext.moveTo(longitude, 0);
+  mapContext.lineTo(longitude, mapCanvas.height);
+  mapContext.stroke();
+}
+for (let index = 1; index < 6; index++) {
+  const latitude = mapCanvas.height * index / 6;
+  mapContext.beginPath();
+  mapContext.moveTo(0, latitude);
+  mapContext.lineTo(mapCanvas.width, latitude);
+  mapContext.stroke();
+}
+
+const continents = [
+  [[.055,.25],[.075,.18],[.13,.14],[.17,.17],[.20,.21],[.25,.23],[.27,.28],[.24,.32],[.22,.38],[.19,.40],[.18,.48],[.14,.47],[.13,.40],[.10,.36],[.08,.31]],
+  [[.205,.43],[.24,.46],[.27,.51],[.26,.59],[.245,.66],[.23,.74],[.21,.81],[.195,.74],[.18,.67],[.175,.59],[.185,.52]],
+  [[.405,.22],[.43,.17],[.47,.18],[.49,.22],[.47,.27],[.44,.28]],
+  [[.42,.30],[.46,.29],[.49,.33],[.48,.39],[.46,.44],[.45,.51],[.43,.57],[.405,.54],[.39,.47],[.395,.40],[.38,.35]],
+  [[.49,.22],[.54,.18],[.60,.19],[.65,.17],[.70,.20],[.75,.22],[.81,.24],[.87,.28],[.90,.32],[.87,.36],[.82,.35],[.78,.40],[.73,.39],[.69,.43],[.63,.40],[.59,.37],[.54,.38],[.50,.34],[.48,.29]],
+  [[.73,.49],[.77,.48],[.81,.52],[.82,.57],[.79,.61],[.75,.59],[.72,.54]],
+  [[.82,.68],[.87,.67],[.90,.70],[.89,.74],[.85,.75],[.82,.72]],
+  [[.02,.08],[.06,.04],[.10,.05],[.12,.09],[.09,.12],[.04,.12]]
 ];
-const faces = [
-  [0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],
-  [1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],
-  [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],
-  [4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]
+mapContext.fillStyle = "#edc56d";
+mapContext.strokeStyle = "#80591b";
+mapContext.lineWidth = 5;
+mapContext.lineJoin = "round";
+continents.forEach((points) => {
+  mapContext.beginPath();
+  points.forEach(([x, y], index) => {
+    const px = x * mapCanvas.width;
+    const py = y * mapCanvas.height;
+    if (index === 0) mapContext.moveTo(px, py);
+    else mapContext.lineTo(px, py);
+  });
+  mapContext.closePath();
+  mapContext.fill();
+  mapContext.stroke();
+});
+
+const globeTexture = new THREE.CanvasTexture(mapCanvas);
+globeTexture.colorSpace = THREE.SRGBColorSpace;
+const globeMaterial = new THREE.MeshStandardMaterial({ map: globeTexture, metalness: .7, roughness: .3 });
+const globe = new THREE.Mesh(new THREE.SphereGeometry(.78, 96, 64), globeMaterial);
+globe.position.copy(globeCenter);
+statue.add(globe);
+
+const wingMaterial = new THREE.MeshStandardMaterial({ color: 0xc8922e, metalness: .72, roughness: .28, side: THREE.DoubleSide });
+const featherMaterials = [brightGold, gold, brightGold, darkGold, brightGold, gold];
+const featherPaths = [
+  [[.68,3.27],[.73,3.62],[.77,3.94]],
+  [[.70,3.25],[.93,3.54],[1.02,3.98]],
+  [[.72,3.22],[1.16,3.48],[1.35,4.02]],
+  [[.73,3.19],[1.38,3.39],[1.66,3.98]],
+  [[.73,3.16],[1.54,3.31],[1.91,3.82]],
+  [[.72,3.12],[1.48,3.19],[1.96,3.58]],
+  [[.70,3.09],[1.30,3.08],[1.84,3.40]]
 ];
-let angleX = -.42;
-let angleY = .72;
-let hue = 0;
+
+for (const side of [-1, 1]) {
+  const wingShape = new THREE.Shape();
+  wingShape.moveTo(.58, 3.15);
+  wingShape.bezierCurveTo(.78, 3.3, .81, 3.72, .76, 3.98);
+  wingShape.bezierCurveTo(1.18, 3.81, 1.61, 4.12, 2.02, 4.17);
+  wingShape.bezierCurveTo(1.85, 3.91, 1.82, 3.67, 2.02, 3.52);
+  wingShape.bezierCurveTo(1.51, 3.52, 1.1, 3.2, .69, 2.98);
+  wingShape.bezierCurveTo(.75, 3.08, .68, 3.14, .58, 3.15);
+
+  const wingGeometry = new THREE.ExtrudeGeometry(wingShape, {
+    depth: .1,
+    bevelEnabled: true,
+    bevelSegments: 3,
+    bevelSize: .035,
+    bevelThickness: .035,
+    curveSegments: 12
+  });
+  wingGeometry.translate(0, 0, -.08);
+  const wing = new THREE.Mesh(wingGeometry, wingMaterial);
+  wing.scale.x = side;
+  statue.add(wing);
+
+  featherPaths.forEach(([[rootX, rootY], [controlX, controlY], [tipX, tipY]], index) => {
+    const shape = new THREE.Shape();
+    const dx = tipX - rootX;
+    const dy = tipY - rootY;
+    const length = Math.hypot(dx, dy);
+    const width = .075 + index * .005;
+    const normalX = -dy / length * width;
+    const normalY = dx / length * width;
+    shape.moveTo(rootX + normalX * .45, rootY + normalY * .45);
+    shape.quadraticCurveTo(controlX + normalX, controlY + normalY, tipX, tipY);
+    shape.quadraticCurveTo(controlX - normalX, controlY - normalY, rootX - normalX * .45, rootY - normalY * .45);
+    shape.closePath();
+    const feather = new THREE.Mesh(new THREE.ShapeGeometry(shape, 12), featherMaterials[index % featherMaterials.length]);
+    feather.position.z = .045;
+    feather.scale.x = side;
+    statue.add(feather);
+  });
+}
+
 let dragging = false;
 let previousX = 0;
-let previousY = 0;
-
-function resize() {
-  const size = canvas.getBoundingClientRect().width;
-  const scale = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.round(size * scale);
-  canvas.height = Math.round(size * scale);
-  context.setTransform(scale, 0, 0, scale, 0, 0);
-  draw();
-}
-
-function rotate(point) {
-  const cosX = Math.cos(angleX);
-  const sinX = Math.sin(angleX);
-  const cosY = Math.cos(angleY);
-  const sinY = Math.sin(angleY);
-  let [x, y, z] = point;
-  const y1 = y * cosX - z * sinX;
-  const z1 = y * sinX + z * cosX;
-  y = y1;
-  z = z1;
-  const x1 = x * cosY + z * sinY;
-  const z2 = -x * sinY + z * cosY;
-  return [x1, y, z2];
-}
-
-function draw() {
-  const size = canvas.getBoundingClientRect().width;
-  if (!size) return;
-  context.clearRect(0, 0, size, size);
-  const styles = getComputedStyle(document.documentElement);
-  const color = `hsl(${hue}, 100%, ${styles.getPropertyValue("--art-lightness").trim()})`;
-
-  const transformed = vertices.map(rotate);
-  const projected = transformed.map(([x, y, z]) => {
-    const perspective = 3.2 / (3.2 - z);
-    return [size / 2 + x * size * .24 * perspective, size / 2 + y * size * .24 * perspective, z];
-  });
-
-  const visibleFaces = faces.map((face, index) => ({
-    face,
-    index,
-    depth: face.reduce((sum, vertex) => sum + transformed[vertex][2], 0) / 3
-  })).sort((a, b) => b.depth - a.depth);
-
-  context.fillStyle = color;
-  visibleFaces.forEach(({ face, depth }) => {
-    context.beginPath();
-    face.forEach((vertex, index) => {
-      const [x, y] = projected[vertex];
-      if (index === 0) context.moveTo(x, y);
-      else context.lineTo(x, y);
-    });
-    context.closePath();
-    const alpha = Math.max(.025, Math.min(.13, (depth + 1.4) * .07));
-    context.globalAlpha = alpha;
-    context.fill();
-  });
-
-  context.globalAlpha = 1;
-  context.strokeStyle = color;
-  context.lineWidth = 1;
-  visibleFaces.forEach(({ face }) => {
-    context.beginPath();
-    face.forEach((vertex, index) => {
-      const [x, y] = projected[vertex];
-      if (index === 0) context.moveTo(x, y);
-      else context.lineTo(x, y);
-    });
-    context.closePath();
-    context.stroke();
-  });
-}
-
 canvas.addEventListener("pointerdown", (event) => {
   dragging = true;
   previousX = event.clientX;
-  previousY = event.clientY;
   canvas.setPointerCapture(event.pointerId);
 });
-
 canvas.addEventListener("pointermove", (event) => {
   if (!dragging) return;
-  angleY += (event.clientX - previousX) * .008;
-  angleX += (event.clientY - previousY) * .008;
+  statue.rotation.y += (event.clientX - previousX) * .009;
   previousX = event.clientX;
-  previousY = event.clientY;
-  draw();
 });
-
 canvas.addEventListener("pointerup", () => { dragging = false; });
 canvas.addEventListener("pointercancel", () => { dragging = false; });
 
-function animate(timestamp) {
-  if (!dragging) angleY += .004;
-  hue = (timestamp / 30) % 360;
-  draw();
-  requestAnimationFrame(animate);
+function resize() {
+  const { width, height } = canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  renderer.setSize(width, height, false);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
 }
 
 new ResizeObserver(resize).observe(canvas);
-window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+function animate() {
+  if (!dragging) statue.rotation.y += .0025;
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
 resize();
 animate();
 </script>
