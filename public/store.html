@@ -5,22 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>store | antonypraveen</title>
 <style>
-:root{--bg:#f2f2f2;--ink:#000;--mute:#767676;--gap:12px;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f2f2f2;--ink:#000;--mute:#767676;--gap:10px;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *,*:before,*:after{box-sizing:border-box}
 body{margin:0;padding:24px;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 14px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 a:hover{color:var(--mute)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-main{flex:1 0 auto;min-height:0}
-
-/* product grid: image-only square tiles, tight gaps, no captions */
-.shop-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--gap)}
-.shop-grid li{margin:0;min-width:0}
-.product-link{display:block;aspect-ratio:1;overflow:hidden;background:#fff}
+main{flex:1 0 auto;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.shop-slider{display:grid;width:100%;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;gap:8px}
+.shop-track{display:flex;gap:var(--gap);width:100%;min-width:0;margin:0;padding:0;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;list-style:none;touch-action:pan-x}
+.shop-track::-webkit-scrollbar{display:none}
+.shop-track li{flex:0 0 min(20vw,280px);min-width:0;aspect-ratio:1;overflow:hidden;scroll-snap-align:center;background:#fff}
+.product-link{display:block;width:100%;height:100%;overflow:hidden;background:#fff}
 .product-link:hover{color:inherit}
 .store-item{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .16s ease}
 .product-link:hover .store-item{opacity:.88}
-
+.shop-arrow{display:grid;width:36px;height:44px;place-items:center;padding:0;border:0;background:transparent;color:#000;cursor:pointer}
+.shop-arrow:hover{color:var(--mute)}
+.shop-arrow svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .empty-state{margin:0;min-height:50vh;display:grid;place-items:center;color:var(--mute);text-align:center}
 .empty-state[hidden]{display:none}
 
@@ -31,17 +33,19 @@ footer a{display:block;line-height:0}
 footer .back{display:inline}
 footer svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
-@media(max-width:1280px){.shop-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(max-width:1024px){.shop-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:720px){.shop-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:520px){:root{--gap:8px}body{padding:12px}.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.shop-track li{flex-basis:46vw;max-width:220px}}
+@media(max-width:520px){:root{--gap:8px}body{padding:12px}.shop-slider{grid-template-columns:32px minmax(0,1fr) 32px;gap:4px}.shop-arrow{width:32px}.shop-track li{flex-basis:46vw;max-width:190px}}
 @media(prefers-reduced-motion:reduce){.store-item{transition:none}}
 </style>
 </head>
 <body>
 <main>
   <p class="empty-state" id="empty-state" role="status">the store is being restocked. new items coming soon.</p>
-  <ul class="shop-grid" id="shop-grid" aria-label="products"></ul>
+  <section class="shop-slider" id="shop-slider" aria-label="store product slider" hidden>
+    <button class="shop-arrow" id="previous-product" type="button" aria-label="previous products"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+    <ul class="shop-track" id="shop-track" aria-label="products" tabindex="0"></ul>
+    <button class="shop-arrow" id="next-product" type="button" aria-label="next products"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+  </section>
 </main>
 
 <footer>
@@ -54,15 +58,24 @@ footer svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6
 </footer>
 
 <script>
-// Example item: { name: "product name", image: "/images/product.webp", width: 1200, height: 1200, url: "https://shop.example/product" }
-// Add one object per product. Each tile shows only the image and links to its url.
-const products = [];
+const products = [
+  { name: "vans premium authentic reissue 44 lx black/white", image: "/images/item-1.webp", url: "https://shoplostfound.com/collections/vans/products/vans-premium-authentic-reissue-44-lx-black-white" },
+  { name: "frederique constant classics vintage rally healey automatic watch", image: "/images/item-2.webp", url: "https://www.harryrosen.com/en/product/frederique-constant-classics-vintage-rally-healey-automatic-watch-20181652999" },
+  { name: "vivienne westwood fabianno bas relief necklace", image: "/images/item-3.jpg", url: "https://www.simons.ca/en/men-designer/accessories/jewellery/fabianno-bas-relief-necklace--6356-163241?catId=6531-brands-31301&colourId=7" },
+  { name: "le 31 100% organic cotton crew-neck t-shirt white", image: "/images/item-4.jpg", url: "https://www.simons.ca/en/men-clothing/t-shirts-tanks/basics/100-organic-cotton-crew-neck-t-shirt-standard-fit--8719-206604" },
+  { name: "chrome hearts cox ucker malt/silver glasses", image: "/images/item-5.webp", url: "https://www.kenshi.ca/products/chrome-hearts-cox-ucker-malt-silver-glasses" },
+  { name: "chrome hearts silver floral stapler", image: "/images/item-6.webp", url: "https://www.kenshi.ca/products/chrome-hearts-floral-dagger-stapler" },
+  { name: "sacai wool knit blouson navy x khaki", image: "/images/item-7.webp", url: "https://havenshop.com/products/sacai-wool-knit-blouson-navy-x-khaki-fw26" },
+  { name: "south2 west8 belted c.s. pant poly taffeta - pink", image: "/images/item-8.webp", url: "https://uncleotis.com/products/belted-c-s-pant-poly-taffeta-pink" }
+];
 
-const grid = document.getElementById("shop-grid");
+const slider = document.getElementById("shop-slider");
+const track = document.getElementById("shop-track");
 const emptyState = document.getElementById("empty-state");
 
 if (products.length) {
   emptyState.hidden = true;
+  slider.hidden = false;
   products.forEach((product, index) => {
     const item = document.createElement("li");
     const link = document.createElement("a");
@@ -83,7 +96,23 @@ if (products.length) {
 
     link.appendChild(img);
     item.appendChild(link);
-    grid.appendChild(item);
+    track.appendChild(item);
+  });
+
+  function scrollProducts(direction) {
+    const firstItem = track.querySelector("li");
+    if (!firstItem) return;
+    const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
+    track.scrollBy({ left: direction * (firstItem.getBoundingClientRect().width + gap), behavior: "smooth" });
+  }
+
+  document.getElementById("previous-product").addEventListener("click", () => scrollProducts(-1));
+  document.getElementById("next-product").addEventListener("click", () => scrollProducts(1));
+  track.addEventListener("keydown", event => {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      scrollProducts(event.key === "ArrowRight" ? 1 : -1);
+    }
   });
 }
 </script>
