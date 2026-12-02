@@ -68,6 +68,8 @@ try {
   controls.autoRotateSpeed = .8;
   controls.minDistance = .5;
   controls.maxDistance = 100;
+  controls.minPolarAngle = Math.PI / 2;
+  controls.maxPolarAngle = Math.PI / 2;
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0x403020, 2));
   const keyLight = new THREE.DirectionalLight(0xffffff, 3.5);
@@ -114,12 +116,13 @@ try {
       const normalizationScale = 3 / largestDimension;
       model.scale.setScalar(normalizationScale);
       model.position.copy(center).multiplyScalar(-normalizationScale);
+      model.rotation.x = -.06;
       const normalizedBounds = new THREE.Box3().setFromObject(model);
       const normalizedCenter = normalizedBounds.getCenter(new THREE.Vector3());
       const normalizedSize = normalizedBounds.getSize(new THREE.Vector3());
       const radius = normalizedSize.length() * .5;
       controls.target.copy(normalizedCenter);
-      camera.position.set(0, normalizedCenter.y + radius * .15, radius * 2.8);
+      camera.position.set(0, normalizedCenter.y, radius * 2.8);
       camera.near = Math.max(.01, radius / 100);
       camera.far = Math.max(100, radius * 20);
       camera.updateProjectionMatrix();

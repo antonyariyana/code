@@ -89,7 +89,7 @@ footer svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6
   </div>
   <ul class="bag-items" id="bag-items"></ul>
   <div class="bag-total"><span>total</span><span id="bag-total">$0</span></div>
-  <a class="checkout" id="checkout" href="connect.html">send order request</a>
+  <a class="checkout" id="checkout" href="write.html">send order request</a>
 </dialog>
 
 <footer>
@@ -137,8 +137,8 @@ function renderBag() {
   }
 
   checkout.href = bag.length
-    ? `connect.html?order=${encodeURIComponent(bag.map(item => item.name).join(", "))}`
-    : "connect.html";
+    ? `write.html?order=${encodeURIComponent(bag.map(item => item.name).join(", "))}`
+    : "write.html";
 }
 
 document.querySelectorAll(".add").forEach(button => {
