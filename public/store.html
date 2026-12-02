@@ -14,6 +14,10 @@ a:hover{color:var(--mute)}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 main{flex:1 0 auto}
+main,footer{margin-left:120px}
+.product-gallery{position:fixed;left:0;top:0;z-index:10;display:flex;flex-direction:column;width:120px;height:100vh;overflow-y:auto;background:var(--bg)}
+.product-gallery a,.product-gallery img{display:block;width:120px;height:120px;flex:0 0 120px}
+.product-gallery img{object-fit:cover}
 .topline{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:24px}
 .bag-button{border:0;padding:0;background:none;cursor:pointer}
 .bag-button:hover{color:var(--mute)}
@@ -53,6 +57,16 @@ footer svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6
 </style>
 </head>
 <body>
+<aside class="product-gallery" aria-label="product gallery">
+  <a href="https://shoplostfound.com/collections/vans/products/vans-premium-authentic-reissue-44-lx-black-white" target="_blank" rel="noopener noreferrer" aria-label="Vans Premium Authentic Reissue 44 LX Black/White"><img src="/images/item-1.jpg" alt=""></a>
+  <a href="https://www.harryrosen.com/en/product/frederique-constant-classics-vintage-rally-healey-automatic-watch-20181652999" target="_blank" rel="noopener noreferrer" aria-label="Frederique Constant Classics Vintage Rally Healey Automatic Watch"><img src="/images/item-2.jpg" alt=""></a>
+  <a href="https://www.simons.ca/en/men-designer/accessories/jewellery/fabianno-bas-relief-necklace--6356-163241?catId=6531-brands-31301&amp;colourId=7" target="_blank" rel="noopener noreferrer" aria-label="Vivienne Westwood Fabianno Bas Relief Necklace"><img src="/images/item-3.jpg" alt=""></a>
+  <a href="https://www.simons.ca/en/men-clothing/t-shirts-tanks/basics/100-organic-cotton-crew-neck-t-shirt-standard-fit--8719-206604" target="_blank" rel="noopener noreferrer" aria-label="Le 31 100% Organic Cotton Crew-Neck T-Shirt White"><img src="/images/item-4.jpg" alt=""></a>
+  <a href="https://www.kenshi.ca/products/chrome-hearts-cox-ucker-malt-silver-glasses" target="_blank" rel="noopener noreferrer" aria-label="Chrome Hearts Cox Ucker Malt/Silver Glasses"><img src="/images/item-5.jpg" alt=""></a>
+  <a href="https://www.kenshi.ca/products/chrome-hearts-floral-dagger-stapler" target="_blank" rel="noopener noreferrer" aria-label="Chrome Hearts Silver Floral Stapler"><img src="/images/item-6.jpg" alt=""></a>
+  <a href="https://havenshop.com/products/sacai-wool-knit-blouson-navy-x-khaki-fw26" target="_blank" rel="noopener noreferrer" aria-label="sacai Wool Knit Blouson Navy x Khaki"><img src="/images/item-7.jpg" alt=""></a>
+  <a href="https://uncleotis.com/products/belted-c-s-pant-poly-taffeta-pink" target="_blank" rel="noopener noreferrer" aria-label="South2 West8 Belted C.S. Pant Poly Taffeta - Pink"><img src="/images/item-8.jpg" alt=""></a>
+</aside>
 <main>
   <div class="topline">
     <span>store</span>
