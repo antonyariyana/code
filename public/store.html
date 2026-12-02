@@ -13,9 +13,9 @@ a:hover{color:var(--mute)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 main{flex:1 0 auto;min-height:0;display:flex;flex-direction:column;justify-content:center}
 .shop-slider{display:grid;width:100%;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;gap:8px}
-.shop-track{display:flex;gap:var(--gap);width:100%;min-width:0;margin:0;padding:0;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;list-style:none;touch-action:pan-x}
+.shop-track{display:flex;justify-content:safe center;gap:var(--gap);width:100%;min-width:0;margin:0;padding:0;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;list-style:none;touch-action:pan-x}
 .shop-track::-webkit-scrollbar{display:none}
-.shop-track li{flex:0 0 1in;width:1in;height:min(20vw,280px);min-width:0;overflow:hidden;scroll-snap-align:center;background:#fff}
+.shop-track li{flex:0 0 .5in;width:.5in;height:min(20vw,280px);min-width:0;overflow:hidden;scroll-snap-align:center;background:#fff}
 .product-link{display:block;width:100%;height:100%;overflow:hidden;background:#fff}
 .product-link:hover{color:inherit}
 .store-item{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .16s ease}
