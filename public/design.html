@@ -88,7 +88,7 @@ try {
   resize();
 
   new GLTFLoader().load(
-    "/models/scarface.glb",
+    "/models/the_world_is_yours_statue%20%283%29.glb",
     (gltf) => {
       const model = new THREE.Group();
       model.add(gltf.scene);
@@ -123,7 +123,7 @@ try {
     },
     undefined,
     (error) => {
-      console.error("Could not load /models/scarface.glb", error);
+      console.error("Could not load /models/the_world_is_yours_statue%20%283%29.glb", error);
       status.textContent = "The 3D statue could not be loaded.";
     }
   );
