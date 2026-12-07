@@ -36,17 +36,3 @@ a,
 summary {
   -webkit-tap-highlight-color: transparent;
 }
-
-dialog::backdrop {
-  backdrop-filter: blur(2px);
-}
-
-dialog svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
