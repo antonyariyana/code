@@ -13,43 +13,44 @@ const purchaseUrls: Record<string, string> = {
   "chrome-hearts-baby-fat-pendant":
     "https://www.kenshi.ca/products/chrome-hearts-baby-fat-pendant-pendant-only-1",
   "prada-americas-cup-sneakers-4e3400":
-    "https://www.prada.com/ca/en/p/patent-leather-and-technical-fabric-prada-americas-cup-sneakers/4E3400_ASZ_F0FJT_F_G000",
+    "https://www.prada.com/ca/en/p/patent-leather-and-technical-fabric-prada-americas-cup-sneakers/4E3400_ASZ_F0FJT_F_G000?utm_campaign=GoogleShopping_CA&utm_medium=CPC&utm_source=Google&utm_content=PMax&s_kwcid=AL!8549!3!!!!x!!&gclsrc=aw.ds&gad_source=1&gad_campaignid=19815172725&gbraid=0AAAAADgVuh9hYZw2boZMKytqrY8Ih7EEZ&gclid=Cj0KCQiArNTYBhCTARIsAFDons86_Mj2_MeRDrVzn3jp6BEHtpp4gBMWaTENRKPOB98jsTPT9_dV3ncaApwzEALw_wcB",
+  "kalustekiila-rosewood-leather-loveseat":
+    "https://gufffurniture.com/products/rosewood-leather-loveseat",
+  "svend-aage-holm-sorensen-fishing-pole-floor-lamp":
+    "https://gufffurniture.com/products/fishing-pole-floor-lamp-by-svend-aage-holm-sorensen-denmark",
+  "karl-marx-das-kapital-first-edition-set":
+    "https://www.sothebys.com/en/buy/pdp/luxury/books-&-manuscripts/book/history,-travel,-exploration/_karl-marx-das-kapital-first-edition-book-5230",
 };
 
-function ProductThumbnail({ product }: { product: Product }) {
-  const [imageFailed, setImageFailed] = useState(false);
-  const initials = product.brand
-    .split(/[\s(&]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join("");
-
+function ProductThumbnail({
+  product,
+  onImageError,
+}: {
+  product: Product;
+  onImageError: () => void;
+}) {
+  if (!product.image) return null;
   return (
     <span className="block aspect-square w-full overflow-hidden">
-      {product.image && !imageFailed ? (
-        <img
-          src={product.image.src}
-          alt={product.image.alt}
-          className="h-full w-full object-cover object-center"
-          loading="lazy"
-          decoding="async"
-          onError={() => setImageFailed(true)}
-        />
-      ) : (
-        <span
-          role="img"
-          aria-label={`${product.brand} product image unavailable`}
-          className="grid h-full w-full place-items-center bg-[#e9e7e1] font-serif text-[clamp(2rem,7vw,5rem)] font-light tracking-[-0.08em] text-black/80"
-        >
-          {initials}
-        </span>
-      )}
+      <img
+        src={product.image.src}
+        alt={product.image.alt}
+        className="h-full w-full object-cover object-center"
+        loading="lazy"
+        decoding="async"
+        onError={onImageError}
+      />
     </span>
   );
 }
 
 function Storefront() {
+  const [failedImages, setFailedImages] = useState<Set<string>>(() => new Set());
+  const visibleProducts = products.filter(
+    (product) =>
+      product.image && purchaseUrls[product.id] && !failedImages.has(product.id),
+  );
+
   return (
     <main className="flex min-h-[100vh] min-h-[100dvh] items-center bg-[#f7f6f2] pl-4 sm:pl-8">
       <div
@@ -74,29 +75,27 @@ function Storefront() {
           }
         }}
       >
-        {products.map((product) => {
-          const purchaseUrl = purchaseUrls[product.id];
-          return (
-            <div
-              key={product.id}
-              className="w-[min(72vw,420px)] shrink-0 snap-start sm:w-[min(31vw,440px)]"
+        {visibleProducts.map((product) => (
+          <div
+            key={product.id}
+            className="w-[min(72vw,420px)] shrink-0 snap-start sm:w-[min(31vw,440px)]"
+          >
+            <a
+              href={purchaseUrls[product.id]}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Shop ${product.title} by ${product.brand}`}
+              className="block focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-black"
             >
-              {purchaseUrl ? (
-                <a
-                  href={purchaseUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Shop ${product.title} by ${product.brand}`}
-                  className="block focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-black"
-                >
-                  <ProductThumbnail product={product} />
-                </a>
-              ) : (
-                <ProductThumbnail product={product} />
-              )}
-            </div>
-          );
-        })}
+              <ProductThumbnail
+                product={product}
+                onImageError={() =>
+                  setFailedImages((previous) => new Set(previous).add(product.id))
+                }
+              />
+            </a>
+          </div>
+        ))}
       </div>
     </main>
   );
