@@ -12,4 +12,4 @@ For the production Worker:
 
 The recipient address is only used by the server-side Worker and is not included in the page.
 
-The Worker build should deploy with Wrangler using the checked-in `wrangler.jsonc` configuration. Ensure the Cloudflare Worker build's deploy command is `npx wrangler deploy`.
+The store is authored in `src/` with React and Tailwind CSS. Run `npm run dev` and open `/store.html` to preview it locally. Run `npm run build` to generate its static assets in `public/`; then deploy the Worker with `npx wrangler deploy` using the checked-in `wrangler.jsonc` configuration.
