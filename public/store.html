@@ -12,11 +12,11 @@ a{color:inherit;text-decoration:none}
 a:hover{color:var(--mute)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 main{flex:1 0 auto;min-height:0;display:flex;flex-direction:column;justify-content:center}
-.shop-slider{display:grid;width:100%;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;gap:8px}
-.shop-track{display:flex;justify-content:safe center;gap:var(--gap);width:100%;min-width:0;margin:0;padding:0;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;list-style:none;touch-action:pan-x}
+.shop-slider{display:flex;width:fit-content;max-width:100%;margin-inline:auto;align-items:center;gap:8px}
+.shop-track{display:flex;flex:0 1 auto;justify-content:safe center;gap:var(--gap);width:auto;min-width:0;margin:0;padding:0;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;list-style:none;touch-action:pan-x}
 .shop-track::-webkit-scrollbar{display:none}
-.shop-track li{flex:0 0 .5in;width:.5in;height:min(20vw,280px);min-width:0;overflow:hidden;scroll-snap-align:center;background:#fff}
-.product-link{display:block;width:100%;height:100%;overflow:hidden;background:#fff}
+.shop-track li{flex:0 0 .5in;width:.5in;height:min(20vw,280px);min-width:0;overflow:hidden;scroll-snap-align:center;border:12px solid #f2f2f2;background:#000}
+.product-link{display:block;width:100%;height:100%;overflow:hidden;background:#000}
 .product-link:hover{color:inherit}
 .store-item{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .16s ease}
 .product-link:hover .store-item{opacity:.88}
@@ -34,7 +34,7 @@ footer .back{display:inline}
 footer svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
 @media(max-width:720px){.shop-track li{height:min(46vw,220px)}}
-@media(max-width:520px){body{padding:12px}.shop-slider{grid-template-columns:32px minmax(0,1fr) 32px;gap:4px}.shop-arrow{width:32px}.shop-track li{height:min(46vw,190px)}}
+@media(max-width:520px){body{padding:12px}.shop-slider{gap:8px}.shop-arrow{width:32px}.shop-track li{height:min(46vw,190px)}}
 @media(prefers-reduced-motion:reduce){.store-item{transition:none}}
 </style>
 </head>
@@ -59,18 +59,7 @@ footer svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6
 
 <script>
 const products = [
-  { name: "vans premium authentic reissue 44 lx black/white", image: "/images/item-1.webp", url: "https://shoplostfound.com/collections/vans/products/vans-premium-authentic-reissue-44-lx-black-white" },
-  { name: "frederique constant classics vintage rally healey automatic watch", image: "/images/item-2.webp", url: "https://www.harryrosen.com/en/product/frederique-constant-classics-vintage-rally-healey-automatic-watch-20181652999" },
-  { name: "vivienne westwood fabianno bas relief necklace", image: "/images/item-3.jpg", url: "https://www.simons.ca/en/men-designer/accessories/jewellery/fabianno-bas-relief-necklace--6356-163241?catId=6531-brands-31301&colourId=7" },
-  { name: "le 31 100% organic cotton crew-neck t-shirt white", image: "/images/item-4.jpg", url: "https://www.simons.ca/en/men-clothing/t-shirts-tanks/basics/100-organic-cotton-crew-neck-t-shirt-standard-fit--8719-206604" },
-  { name: "chrome hearts cox ucker malt/silver glasses", image: "/images/item-5.webp", url: "https://www.kenshi.ca/products/chrome-hearts-cox-ucker-malt-silver-glasses" },
-  { name: "chrome hearts silver floral stapler", image: "/images/item-6.webp", url: "https://www.kenshi.ca/products/chrome-hearts-floral-dagger-stapler" },
-  { name: "sacai wool knit blouson navy x khaki", image: "/images/item-7.webp", url: "https://havenshop.com/products/sacai-wool-knit-blouson-navy-x-khaki-fw26" },
-  { name: "south2 west8 belted c.s. pant poly taffeta - pink", image: "/images/item-8.webp", url: "https://uncleotis.com/products/belted-c-s-pant-poly-taffeta-pink" },
-  { name: "rosewood leather loveseat", image: "https://cdn.shopify.com/s/files/1/0522/5345/8616/files/26NOV2611.jpg?v=1795726534", url: "https://gufffurniture.com/products/rosewood-leather-loveseat" },
-  { name: "loewe 3.5cm reversible full-grain leather belt", image: "https://www.mrporter.com/variants/images/46376663163127503/in/w2000_q60.jpg", url: "https://www.mrporter.com/en-ca/mens/product/loewe/accessories/leather-belts/35cm-reversible-full-grain-leather-belt/46376663163127503" },
-  { name: "remmi lounge chair and ottoman by yrjo kukkapuro", image: "https://static1.squarespace.com/static/569ef395b204d530073045c3/569efd71a976af229c60ec7a/692f9559b695242f6e0f7412/1764807083637/DSCN8939.JPG?format=1500w", url: "https://zigzagmidcentury.com/furniture/remmi-chair-and-ottoman-by-yrjo-kukkapuro" },
-  { name: "cdgp-000 ganja eau de parfum 30ml", image: "https://nomadshop.net/cdn/shop/files/GANJA1.jpg?v=1690577702", url: "https://nomadshop.net/products/cdgp-000-ganja-30ml" }
+  // Add entries as { name: "item name", image: "/images/thumbnail.webp", url: "https://example.com/item" }.
 ];
 
 const slider = document.getElementById("shop-slider");
