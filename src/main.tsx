@@ -28,27 +28,45 @@ function formatPrice(price: Product["price"]): string {
 function ProductArtwork({ product }: { product: Product }) {
   return (
     <span
-      className={`relative flex aspect-[4/3] flex-col justify-between overflow-hidden p-5 sm:p-6 ${categoryArtwork[product.category]}`}
-      aria-hidden="true"
+      className={`relative flex aspect-[3/4] items-center justify-center overflow-hidden ${
+        product.image
+          ? "bg-white p-3 sm:p-4"
+          : `flex-col justify-between p-5 sm:p-6 ${categoryArtwork[product.category]}`
+      }`}
     >
-      <span className="flex items-start justify-between text-[10px] uppercase tracking-[0.18em] text-black/55">
-        <span>{product.category}</span>
-        <span>{product.id.slice(0, 2)}</span>
-      </span>
-      <span className="grid flex-1 place-items-center">
-        <span className="font-serif text-[clamp(2rem,7vw,5rem)] font-light tracking-[-0.08em] text-black/80">
-          {product.brand
-            .split(/[\s(&]+/)
-            .filter(Boolean)
-            .slice(0, 2)
-            .map((word) => word[0])
-            .join("")}
+      {product.image ? (
+        <img
+          src={product.image.src}
+          alt={product.image.alt}
+          className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <span
+          className="flex h-full w-full flex-col justify-between"
+          aria-hidden="true"
+        >
+          <span className="flex items-start justify-between text-[10px] uppercase tracking-[0.18em] text-black/55">
+            <span>{product.category}</span>
+            <span>{product.id.slice(0, 2)}</span>
+          </span>
+          <span className="grid flex-1 place-items-center">
+            <span className="font-serif text-[clamp(2rem,7vw,5rem)] font-light tracking-[-0.08em] text-black/80">
+              {product.brand
+                .split(/[\s(&]+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((word) => word[0])
+                .join("")}
+            </span>
+          </span>
+          <span className="h-px w-full bg-black/20" />
+          <span className="pt-3 text-[10px] uppercase tracking-[0.18em] text-black/55">
+            {product.subcategory ?? product.category}
+          </span>
         </span>
-      </span>
-      <span className="h-px w-full bg-black/20" />
-      <span className="pt-3 text-[10px] uppercase tracking-[0.18em] text-black/55">
-        {product.subcategory ?? product.category}
-      </span>
+      )}
     </span>
   );
 }
@@ -403,7 +421,7 @@ function Storefront() {
 
         <section
           aria-label="Products"
-          className="grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
         >
           {visibleProducts.map((product) => (
             <ProductCard

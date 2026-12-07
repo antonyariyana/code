@@ -20,6 +20,11 @@ export interface Product {
   title: string;
   brand: string;
   category: ProductCategory;
+  image?: {
+    src: string;
+    alt: string;
+    sourceUrl: string;
+  };
   subcategory?: string;
   price: { amount: number | null; currency: "CAD" | null };
   originalPrice?: { amount: number; currency: "CAD" };
@@ -67,6 +72,12 @@ export const products: Product[] = [
     title: "Super Fine Wool Milled Knit Hood Jacket Grey",
     brand: "SSSTEIN",
     category: "Apparel",
+    image: {
+      src: "/images/store/ssstein-hood-jacket.jpg",
+      alt: "Grey SSSTEIN Super Fine Wool Milled Knit Hood Jacket",
+      sourceUrl:
+        "https://cdn.shopify.com/s/files/1/0051/7042/files/ssstein-Super-Fine-Wool-Milled-Knit-Hood-Jacket-Grey-1.jpg?v=1795106730",
+    },
     subcategory: "Outerwear",
     price: { amount: 1330, currency: "CAD" },
     specifications: [
@@ -90,6 +101,12 @@ export const products: Product[] = [
     title: "LVC 1933 501® One Wash",
     brand: "Levi's Vintage Clothing",
     category: "Apparel",
+    image: {
+      src: "/images/store/levis-lvc-1933-501.jpg",
+      alt: "Levi's Vintage Clothing LVC 1933 501 One Wash jeans",
+      sourceUrl:
+        "https://cdn.shopify.com/s/files/1/0051/7042/files/Levi_s-LVC-1933-501_-One-Wash-1.jpg?v=1773250530",
+    },
     subcategory: "Denim",
     price: { amount: 405, currency: "CAD" },
     specifications: [
@@ -158,6 +175,11 @@ export const products: Product[] = [
     title: "Baby Fat Pendant (Pendant Only)",
     brand: "Chrome Hearts",
     category: "Jewelry",
+    image: {
+      src: "/images/store/chrome-hearts-baby-fat.jpg",
+      alt: "Chrome Hearts Baby Fat sterling silver pendant",
+      sourceUrl: "https://www.kenshi.ca/cdn/shop/files/Rinka_1080x.png?v=1776476496",
+    },
     price: { amount: 2000, currency: "CAD" },
     specifications: [
       ".925 sterling silver",
@@ -175,6 +197,12 @@ export const products: Product[] = [
     title: "Patent Leather and Technical Fabric Prada America's Cup Sneakers",
     brand: "Prada",
     category: "Footwear",
+    image: {
+      src: "/images/store/prada-americas-cup.jpg",
+      alt: "Prada America's Cup sneaker in royal blue and silver",
+      sourceUrl:
+        "https://www.prada.com/content/dam/pradabkg_products/4/4E3/4E3400/ASZF0FJT/4E3400_ASZ_F0FJT_F_G000_SLR.jpg/_jcr_content/renditions/cq5dam.web.hebebed.1200.1200.jpg",
+    },
     price: { amount: 1390, currency: "CAD" },
     specifications: [
       "Style 4E3400_ASZ_F0FJT_F_G000",
