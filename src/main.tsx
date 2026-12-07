@@ -47,7 +47,7 @@ function ProductThumbnail({ product }: { product: Product }) {
 
 function Storefront() {
   return (
-    <main className="flex min-h-[100vh] min-h-[100dvh] items-center bg-[#f7f6f2] pl-4 sm:pl-8">
+    <main className="flex min-h-[100vh] min-h-[100dvh] items-center bg-[#f4f3ef] pl-4 sm:pl-8">
       <div
         className="store-product-row flex w-full gap-3 overflow-x-auto pr-4 sm:gap-4 sm:pr-8"
         role="region"

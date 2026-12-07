@@ -9,6 +9,163 @@
     <link rel="stylesheet" crossorigin href="/assets/store.css">
   </head>
   <body>
+    <header class="store-slider__header">
+      <a href="/">antonypraveen</a>
+      <span>store</span>
+    </header>
+    <section class="store-slider" role="region" aria-label="Featured">
+      <div class="store-slider__track" tabindex="0" aria-label="Featured products">
+        <!-- Add or edit featured slides here; keep each image, alt text, caption, and purchase link together. -->
+        <article class="store-slider__slide">
+          <a
+            class="store-slider__link"
+            href="https://havenshop.com/products/ssstein-super-fine-wool-milled-knit-hood-jacket-grey-fw26"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="store-slider__frame">
+              <img
+                src="/images/store/ssstein-hood-jacket.jpg"
+                alt="Grey SSSTEIN Super Fine Wool Milled Knit Hood Jacket"
+                loading="eager"
+                fetchpriority="high"
+              />
+            </span>
+            <span class="store-slider__caption">Super Fine Wool Milled Knit Hood Jacket Grey</span>
+          </a>
+        </article>
+        <article class="store-slider__slide">
+          <a
+            class="store-slider__link"
+            href="https://havenshop.com/products/levis-vintage-clothing-lvc-1933-501-one-wash-ss26"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="store-slider__frame">
+              <img
+                src="/images/store/levis-lvc-1933-501.jpg"
+                alt="Levi's Vintage Clothing LVC 1933 501 One Wash jeans"
+                loading="lazy"
+              />
+            </span>
+            <span class="store-slider__caption">LVC 1933 501® One Wash</span>
+          </a>
+        </article>
+        <article class="store-slider__slide">
+          <a
+            class="store-slider__link"
+            href="https://www.kenshi.ca/products/chrome-hearts-baby-fat-pendant-pendant-only-1"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="store-slider__frame">
+              <img
+                src="/images/store/chrome-hearts-baby-fat.jpg"
+                alt="Chrome Hearts Baby Fat sterling silver pendant"
+                loading="lazy"
+              />
+            </span>
+            <span class="store-slider__caption">Baby Fat Pendant (Pendant Only)</span>
+          </a>
+        </article>
+        <article class="store-slider__slide">
+          <a
+            class="store-slider__link"
+            href="https://www.prada.com/ca/en/p/patent-leather-and-technical-fabric-prada-americas-cup-sneakers/4E3400_ASZ_F0FJT_F_G000"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="store-slider__frame">
+              <img
+                src="/images/store/prada-americas-cup.jpg"
+                alt="Prada America's Cup sneaker in royal blue and silver"
+                loading="lazy"
+              />
+            </span>
+            <span class="store-slider__caption">Prada America's Cup Sneakers</span>
+          </a>
+        </article>
+      </div>
+      <div class="store-slider__navigation">
+        <p class="store-slider__counter" aria-live="polite" aria-atomic="true">1 / 4</p>
+        <div class="store-slider__controls">
+          <button type="button" data-direction="-1" aria-label="Previous featured item">prev</button>
+          <button type="button" data-direction="1" aria-label="Next featured item">next</button>
+        </div>
+      </div>
+    </section>
+    <script>
+      (() => {
+        const slider = document.querySelector(".store-slider");
+        const track = slider?.querySelector(".store-slider__track");
+        const slides = track
+          ? Array.from(track.querySelectorAll(".store-slider__slide"))
+          : [];
+        const counter = slider?.querySelector(".store-slider__counter");
+
+        if (!track || !counter || slides.length === 0) return;
+
+        const reducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        );
+        const scrollToSlide = (index) => {
+          const nextIndex = Math.max(0, Math.min(slides.length - 1, index));
+          track.scrollTo({
+            left:
+              track.scrollLeft +
+              slides[nextIndex].getBoundingClientRect().left -
+              track.getBoundingClientRect().left,
+            behavior: reducedMotion.matches ? "auto" : "smooth",
+          });
+        };
+        const activeIndex = () =>
+          Math.max(
+            0,
+            Math.min(
+              slides.length - 1,
+              Math.round(track.scrollLeft / track.clientWidth),
+            ),
+          );
+        let frameRequested = false;
+
+        track.addEventListener(
+          "scroll",
+          () => {
+            if (frameRequested) return;
+            frameRequested = true;
+            window.requestAnimationFrame(() => {
+              counter.textContent = `${activeIndex() + 1} / ${slides.length}`;
+              frameRequested = false;
+            });
+          },
+          { passive: true },
+        );
+
+        track.addEventListener(
+          "wheel",
+          (event) => {
+            if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+            event.preventDefault();
+            track.scrollLeft += event.deltaY;
+          },
+          { passive: false },
+        );
+
+        track.addEventListener("keydown", (event) => {
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+          event.preventDefault();
+          scrollToSlide(activeIndex() + (event.key === "ArrowRight" ? 1 : -1));
+        });
+
+        slider
+          .querySelectorAll(".store-slider__controls button")
+          .forEach((button) => {
+            button.addEventListener("click", () => {
+              scrollToSlide(activeIndex() + Number(button.dataset.direction));
+            });
+          });
+      })();
+    </script>
     <div id="store-root"></div>
   </body>
 </html>
