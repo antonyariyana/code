@@ -28,9 +28,9 @@ function formatPrice(price: Product["price"]): string {
 function ProductArtwork({ product }: { product: Product }) {
   return (
     <span
-      className={`relative flex aspect-[3/4] items-center justify-center overflow-hidden ${
+      className={`relative flex aspect-square items-center justify-center overflow-hidden ${
         product.image
-          ? "bg-white p-3 sm:p-4"
+          ? "bg-white"
           : `flex-col justify-between p-5 sm:p-6 ${categoryArtwork[product.category]}`
       }`}
     >
@@ -38,7 +38,7 @@ function ProductArtwork({ product }: { product: Product }) {
         <img
           src={product.image.src}
           alt={product.image.alt}
-          className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+          className="h-full w-full object-cover object-center"
           loading="lazy"
           decoding="async"
         />
@@ -81,7 +81,7 @@ function ProductCard({
   onSelect: (product: Product) => void;
 }) {
   return (
-    <article className="group min-w-0">
+    <article className="group w-[min(68vw,280px)] shrink-0 snap-start sm:w-[min(32vw,300px)] lg:w-[min(31vw,380px)]">
       <button
         className="block w-full text-left focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-black"
         type="button"
@@ -122,6 +122,59 @@ function ProductCard({
         )}
       </div>
     </article>
+  );
+}
+
+function ProductRow({
+  category,
+  items,
+  onSelect,
+}: {
+  category: ProductCategory;
+  items: Product[];
+  onSelect: (product: Product) => void;
+}) {
+  return (
+    <section className="mb-9 sm:mb-12" aria-labelledby={`category-${category}`}>
+      <h2
+        id={`category-${category}`}
+        className="mb-3 text-[10px] uppercase tracking-[0.15em] text-neutral-500"
+      >
+        {category}
+      </h2>
+      <div
+        className="store-product-row flex gap-3 overflow-x-auto pb-2 sm:gap-4"
+        role="region"
+        aria-label={`${category} products`}
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (event.target !== event.currentTarget) return;
+          if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+            event.preventDefault();
+            event.currentTarget.scrollBy({
+              left: event.key === "ArrowRight" ? 280 : -280,
+              behavior: "smooth",
+            });
+          }
+        }}
+        onWheel={(event) => {
+          const row = event.currentTarget;
+          if (row.scrollWidth > row.clientWidth) {
+            event.preventDefault();
+            row.scrollLeft += event.deltaY || event.deltaX;
+          }
+        }}
+      >
+        {items.map((product) => (
+          <ProductCard
+            key={product.id}
+            product={product}
+            index={products.indexOf(product)}
+            onSelect={onSelect}
+          />
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -369,6 +422,8 @@ function Storefront() {
         : products.filter((product) => product.category === activeCategory),
     [activeCategory],
   );
+  const visibleCategories =
+    activeCategory === "All" ? productCategories : [activeCategory];
 
   return (
     <div className="flex min-h-[100vh] min-h-[100dvh] flex-col bg-[#f7f6f2] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] text-sm text-black antialiased sm:px-8">
@@ -385,16 +440,12 @@ function Storefront() {
       </header>
 
       <main className="mx-auto w-full max-w-[1440px] flex-1">
-        <section className="pb-10 pt-12 sm:pb-14 sm:pt-20">
-          <p className="text-center text-[10px] uppercase tracking-[0.2em] text-neutral-500">
-            A considered selection
-          </p>
-          <h1 className="mt-3 text-center font-serif text-4xl font-light tracking-[-0.05em] sm:text-6xl">
-            Objects with a point of view
+        <section className="flex items-center justify-between py-6">
+          <h1 className="text-[10px] uppercase tracking-[0.18em] text-neutral-500">
+            selected objects
           </h1>
-          <p className="mt-4 text-center text-xs text-neutral-500">
-            {visibleProducts.length} pieces · curated apparel, design, and
-            objects
+          <p className="text-[10px] uppercase tracking-[0.14em] text-neutral-500">
+            {visibleProducts.length} pieces
           </p>
         </section>
 
@@ -419,19 +470,19 @@ function Storefront() {
           ))}
         </nav>
 
-        <section
-          aria-label="Products"
-          className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
-        >
-          {visibleProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              index={products.indexOf(product)}
+        {visibleCategories.map((category) => {
+          const categoryProducts = visibleProducts.filter(
+            (product) => product.category === category,
+          );
+          return categoryProducts.length > 0 ? (
+            <ProductRow
+              key={category}
+              category={category}
+              items={categoryProducts}
               onSelect={setSelectedProduct}
             />
-          ))}
-        </section>
+          ) : null;
+        })}
       </main>
 
       <footer className="mx-auto mt-16 flex w-full max-w-[1440px] flex-col items-center gap-5 border-t border-neutral-300 pt-5">

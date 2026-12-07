@@ -15,6 +15,22 @@ body {
   min-width: 320px;
 }
 
+.store-product-row {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.store-product-row::-webkit-scrollbar {
+  display: none;
+}
+
+.store-product-row:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
 button,
 a,
 summary {
