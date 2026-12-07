@@ -49,6 +49,12 @@ export const products: Product[] = [
     title: "Men's Varsity Jacket Navy",
     brand: "Visvim",
     category: "Apparel",
+    image: {
+      src: "/images/store/visvim-varsity-jacket.jpg",
+      alt: "Visvim men's navy varsity jacket with cream leather sleeves",
+      sourceUrl:
+        "https://nomadshop.net/cdn/shop/files/261015_Nomad_1277.jpg?crop=center&height=2614&v=1792434247&width=1800",
+    },
     subcategory: "Outerwear",
     price: { amount: 5720, currency: "CAD" },
     specifications: [

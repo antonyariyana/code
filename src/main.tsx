@@ -1,9 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { products, type Product } from "./products";
 import "./style.css";
 
 const purchaseUrls: Record<string, string> = {
+  "visvim-varsity-jacket-0126205013012":
+    "https://nomadshop.net/products/mens-varsity-jacket-navy-0126205013012",
   "ssstein-super-fine-wool-milled-knit-hood-jacket":
     "https://havenshop.com/products/ssstein-super-fine-wool-milled-knit-hood-jacket-grey-fw26",
   "levis-vintage-clothing-1933-501-one-wash":
@@ -15,6 +17,7 @@ const purchaseUrls: Record<string, string> = {
 };
 
 function ProductThumbnail({ product }: { product: Product }) {
+  const [imageFailed, setImageFailed] = useState(false);
   const initials = product.brand
     .split(/[\s(&]+/)
     .filter(Boolean)
@@ -24,13 +27,14 @@ function ProductThumbnail({ product }: { product: Product }) {
 
   return (
     <span className="block aspect-square w-full overflow-hidden">
-      {product.image ? (
+      {product.image && !imageFailed ? (
         <img
           src={product.image.src}
           alt={product.image.alt}
           className="h-full w-full object-cover object-center"
           loading="lazy"
           decoding="async"
+          onError={() => setImageFailed(true)}
         />
       ) : (
         <span
